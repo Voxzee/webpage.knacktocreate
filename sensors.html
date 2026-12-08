@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensor check</title>
+<style>
+body{margin:0;padding:24px;background:#0b0b0d;color:#f5f5f4;font:16px/1.5 system-ui,-apple-system,sans-serif}
+h1{font-size:24px;margin:0 0 16px}
+button{font:600 17px system-ui;padding:14px 22px;border-radius:999px;border:0;background:#bc6cfb;color:#0b0b0d;margin-bottom:18px}
+pre{background:#17171b;border-radius:12px;padding:14px;font:14px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body>
+<h1>Phone sensor check</h1>
+<button id="go">Tap to enable sensors</button>
+<pre id="out">Waiting…</pre>
+<script>
+{
+const out=document.getElementById('out');
+const st={orientEvents:0,motionEvents:0,perm:'not asked',o:null,m:null};
+const info={
+  page:location.href,
+  secure:window.isSecureContext,
+  inIframe:window.self!==window.top,
+  userAgent:navigator.userAgent,
+  orientationAPI:typeof DeviceOrientationEvent,
+  motionAPI:typeof DeviceMotionEvent,
+  needsPermission:!!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission),
+  screenAngle:(screen.orientation&&screen.orientation.angle)
+};
+const r=n=>n==null?'null':(+n).toFixed(1);
+function show(){
+  out.textContent=Object.entries(info).map(([k,v])=>k+': '+v).join('\n')+'\n\n'+
+  'permission: '+st.perm+'\norientation events: '+st.orientEvents+'\nmotion events: '+st.motionEvents+
+  (st.o?'\n\nbeta '+r(st.o.beta)+'  gamma '+r(st.o.gamma)+'  alpha '+r(st.o.alpha):'')+
+  (st.m?'\naccel+gravity x '+r(st.m.gx)+'  y '+r(st.m.gy)+'  z '+r(st.m.gz)+'\naccel x '+r(st.m.ax)+'  y '+r(st.m.ay):'');
+}
+addEventListener('deviceorientation',e=>{st.orientEvents++;st.o=e});
+addEventListener('devicemotion',e=>{st.motionEvents++;const g=e.accelerationIncludingGravity||{},a=e.acceleration||{};
+  st.m={gx:g.x,gy:g.y,gz:g.z,ax:a.x,ay:a.y}});
+document.getElementById('go').addEventListener('click',async()=>{
+  const res=[];
+  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)res.push('motion='+await DeviceMotionEvent.requestPermission())}catch(e){res.push('motion error: '+e.message)}
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)res.push('orientation='+await DeviceOrientationEvent.requestPermission())}catch(e){res.push('orientation error: '+e.message)}
+  st.perm=res.length?res.join(', '):'no permission needed on this browser';
+});
+setInterval(show,200); show();
+}
+</script>
+</body></html>

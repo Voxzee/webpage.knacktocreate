@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Knack To Create</title>
+<meta name="claude:search" content="An interactive 404 error page for a creative studio, styled as an aquarium where the page has sunk. Visitors grab and throw floating 3D 404 digits, slosh the water by shaking the browser window. Splash sound can be unmuted. Dark page with a lit water tank, fish, a crab and seaweed.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/800.css">
+<style>
+/* VOICE: playful, confident studio — the error is a toy, not an apology
+   IDEA: an aquarium the page fell into; real water, real physics
+   PICTURE: full-width tank, 3D 4-0-4 digits floating, fish, crab, glass cards
+   COLOUR and TYPE: near-black page, aqua water, one brand accent; Inter 800/400
+   LAYOUT: nav, centred headline, tank fills lower ~55%, logo top left */
+
+/* ===== KNACK TO CREATE THEME — swap brand hexes here (also THEME in the script) ===== */
+:root{
+  --bg:#0b0b0d; --ink:#f5f5f4; --muted:#a3a3ab;
+  --accent:#bc6cfb;            /* brand primary  */
+  --accent-ink:#0b0b0d;        /* text on accent */
+  --glass:rgba(255,255,255,.08); --glass-line:rgba(255,255,255,.18);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font:16px/1.5 Inter,"SF Pro Text",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden}
+#back,#front{position:absolute;inset:0;width:100%;height:100%;display:block}
+#back{z-index:1;touch-action:none}
+#front{z-index:3;pointer-events:none}
+#floats{position:absolute;inset:0;z-index:2;pointer-events:none}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(16px,3vw,36px);gap:16px}
+.logo{cursor:default;user-select:none;display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:16px;letter-spacing:-.01em}
+.logo img{display:block;height:clamp(36px,4.4vw,50px);width:auto;pointer-events:none}
+.hero{position:absolute;left:0;right:0;top:clamp(84px,17vh,190px);text-align:center;z-index:0;padding:0 20px}
+.hero h1{margin:0;font-weight:800;font-size:clamp(36px,5.4vw,64px);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+.hero p{margin:14px auto 0;max-width:30em;color:var(--muted);font-size:clamp(15px,1.5vw,19px);line-height:1.6;text-wrap:balance}
+</style>
+<div id="stage">
+  <nav aria-label="Main">
+    <span class="logo"><img src="data:image/png;base64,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" alt="Knack To Create" draggable="false"></span>
+      </nav>
+  <section class="hero">
+    <h1>This page sank</h1>
+    <p>Give the window a shake to stir the water,<br>or fish a digit out and toss it back in.</p>
+  </section>
+  <canvas id="back" aria-label="Aquarium with the digits 4, 0, 4 floating in water. Drag a digit to throw it."></canvas>
+
+<style>
+.float{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;
+  text-decoration:none;cursor:grab;will-change:transform;transform:translate(-999px,-999px)}
+.float:active{cursor:grabbing}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(255,255,255,.1));
+  border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35)}
+.card{width:220px;padding:10px;border-radius:18px;color:#fff;display:block}
+.thumb{height:92px;border-radius:11px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#2a1d3f 0%,#6b3fa8 45%,var(--accent) 72%,#f0d9ff 100%)}
+.thumb::before{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:#1a1626;
+  clip-path:polygon(0 70%,14% 38%,26% 58%,42% 14%,58% 52%,70% 30%,86% 60%,100% 34%,100% 100%,0 100%)}
+.thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(#0f2b33,#0a1d22)}
+.card strong{display:block;margin:10px 4px 2px;font-size:17px;text-align:center}
+@media(max-width:600px){.card{width:150px;padding:7px}.thumb{height:56px}.card strong{font-size:14px}}
+</style>
+  <div id="floats">
+    <div class="float glass card" data-density=".62" data-x=".4">
+      <div class="thumb"></div>
+      <strong>Stay tuned</strong>
+    </div>
+  </div>
+  <canvas id="front" aria-hidden="true"></canvas>
+</div>
+
+<style>
+#mute{position:fixed;z-index:20;right:18px;bottom:18px;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;color:#fff;
+  font:500 14px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(20,30,32,.45);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
+#mute:focus-visible{outline:2px solid var(--accent)}
+</style>
+<button id="mute" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h3l4-3v10l-4-3H2zM11 6l4 4M15 6l-4 4"/></svg><span>Unmute the water</span></button>
+
+<script>
+{
+/* ===== THEME (canvas colours) — keep in step with the CSS variables above ===== */
+const THEME = {
+  accent:'#bc6cfb',
+  waterTop:'#3fb6ac', waterDeep:'#06292b', waterLine:'#c9fff6',
+  digitFace:['#f4feff','#bdeef2'], digitSide:['#8fd3da','#3f8e98'],
+  fish:['#bc6cfb','#d6a6ff','#4aa8ff','#2f7de1','#f1e4ff'],
+  plants:['#1f7a46','#2e9a55','#5cbf6a','#17603a'],
+  sand:['#cbbf9f','#8f8466'], crab:'#d9622b'
+};
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+
+const $=s=>document.querySelector(s);
+const back=$('#back'), front=$('#front'), bx=back.getContext('2d'), fx=front.getContext('2d');
+const stage=$('#stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,DPR=1, floorY=0, levelFrac=.36, gMult=1, time=0;
+let tilt=0, tiltTarget=0, tiltOn=false, bubbleOn=false, soundOn=false;
+let cols=[], DX=7, sandCanvas=null, rocks=[], plants=[], fish=[], crab=null;
+let bodies=[], bubbles=[], drops=[], grab=null, pointer={x:-1e4,y:-1e4,vx:0,vy:0,down:false,t:0};
+const G=1800;
+
+/* ---------- sizing ---------- */
+function resize(){
+  W=innerWidth; H=innerHeight; DPR=Math.min(devicePixelRatio||1,2);
+  for(const c of [back,front]){c.width=W*DPR;c.height=H*DPR}
+  bx.setTransform(DPR,0,0,DPR,0,0); fx.setTransform(DPR,0,0,DPR,0,0);
+  floorY=H-Math.max(44,H*.075);
+  DX=W<700?5:7;
+  const n=Math.ceil(W/DX)+2;
+  cols=Array.from({length:n},()=>({h:0,v:0}));
+  buildScene();
+}
+const surfBase=()=>H*(.92-levelFrac);
+function waterY(x){
+  const f=x/DX, i=Math.max(0,Math.min(cols.length-2,Math.floor(f))), t=Math.min(1,Math.max(0,f-i));
+  return surfBase()+cols[i].h*(1-t)+cols[i+1].h*t;
+}
+
+/* ---------- scenery ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function buildScene(){
+  sandCanvas=document.createElement('canvas'); const sh=H-floorY+14;
+  sandCanvas.width=W*DPR; sandCanvas.height=sh*DPR;
+  const s=sandCanvas.getContext('2d'); s.scale(DPR,DPR);
+  const g=s.createLinearGradient(0,0,0,sh); g.addColorStop(0,THEME.sand[0]); g.addColorStop(1,THEME.sand[1]);
+  s.fillStyle=g; s.beginPath(); s.moveTo(0,8);
+  for(let x=0;x<=W;x+=20) s.lineTo(x,8+Math.sin(x*.013)*4+Math.sin(x*.041)*2);
+  s.lineTo(W,sh); s.lineTo(0,sh); s.fill();
+  s.globalCompositeOperation='source-atop';
+  for(let i=0;i<W*sh/30;i++){s.fillStyle=`rgba(${Math.random()<.5?'60,50,35':'255,250,235'},${rnd(.08,.3)})`;s.fillRect(rnd(0,W),rnd(0,sh),rnd(.6,1.8),rnd(.6,1.8))}
+  rocks=[]; for(let i=0;i<Math.round(W/170);i++) rocks.push({x:rnd(0,W),w:rnd(40,110),h:rnd(22,60),c:rnd(.18,.32)});
+  plants=[]; const np=Math.round(W/38);
+  for(let i=0;i<np;i++){const x=(i+rnd(-.4,.4))*W/np; if(Math.random()<.35)continue;
+    plants.push({x,hf:rnd(.25,.9),kind:Math.random()<.4?'fern':'ribbon',col:THEME.plants[i%4],w:rnd(5,11),ph:rnd(0,7)})}
+  fish=[]; const nf=W<700?7:13;
+  for(let i=0;i<nf;i++){const big=i<3;fish.push({x:rnd(0,W),y:rnd(surfBase()+40,floorY-30),vx:rnd(-40,40),vy:0,
+    s:big?rnd(16,22):rnd(8,12),c:THEME.fish[i%THEME.fish.length],striped:i===0,tx:rnd(0,W),ty:0,ph:rnd(0,7)})}
+  crab={x:W*.2,dir:1,speed:0,pause:1,leg:0};
+}
+
+/* ---------- glyph bodies ---------- */
+const FONT='800 %spx Inter, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+function makeGlyph(ch,size){
+  const D=size*.085, pad=Math.ceil(D+10);
+  const tmp=document.createElement('canvas').getContext('2d'); tmp.font=FONT.replace('%s',size);
+  const tw=tmp.measureText(ch).width;
+  const cw=Math.ceil(tw+pad*2), chh=Math.ceil(size*.9+pad*2);
+  const cv=document.createElement('canvas'); cv.width=cw*DPR; cv.height=chh*DPR;
+  const c=cv.getContext('2d'); c.scale(DPR,DPR); c.font=FONT.replace('%s',size); c.textBaseline='alphabetic';
+  const ox=pad-D*.25, oy=pad+size*.72+D*.4;
+  // extrusion
+  for(let i=Math.ceil(D);i>=1;i--){const t=i/D; c.fillStyle=t>.85?THEME.digitSide[1]:(i%2?THEME.digitSide[0]:'#7fc6ce');
+    c.globalAlpha=1; c.fillText(ch,ox+i*.45,oy-i*.85)}
+  c.fillStyle='#e6fbff'; c.fillText(ch,ox+D*.45,oy-D*.85);           // top cap highlight
+  c.fillStyle=THEME.digitSide[0]; c.fillText(ch,ox+D*.45-1,oy-D*.85+1.5);
+  for(let i=Math.ceil(D)-1;i>=1;i--){c.fillStyle=i<3?'#a9e2e8':'#7cc4cc';c.fillText(ch,ox+i*.45,oy-i*.85)}
+  // front face
+  const g=c.createLinearGradient(0,oy-size*.75,0,oy); g.addColorStop(0,THEME.digitFace[0]); g.addColorStop(1,THEME.digitFace[1]);
+  c.fillStyle=g; c.fillText(ch,ox,oy);
+  // icy streaks
+  c.save(); c.globalCompositeOperation='source-atop';
+  for(let i=0;i<14;i++){c.strokeStyle=`rgba(255,255,255,${rnd(.15,.4)})`;c.lineWidth=rnd(1,3);c.beginPath();
+    const y=rnd(0,chh);c.moveTo(0,y);c.bezierCurveTo(cw*.3,y+rnd(-20,20),cw*.6,y+rnd(-20,20),cw,y+rnd(-10,10));c.stroke()}
+  c.restore();
+  c.lineWidth=1.5; c.strokeStyle='rgba(255,255,255,.75)'; c.strokeText(ch,ox,oy);
+  // points from front face mask
+  const m=document.createElement('canvas'); m.width=cw; m.height=chh; const mc=m.getContext('2d');
+  mc.font=FONT.replace('%s',size); mc.fillText(ch,ox,oy); mc.fillText(ch,ox+D*.45,oy-D*.85);
+  const md=mc.getImageData(0,0,cw,chh).data;
+  const step=size/8, pts=[]; let sx=0,sy=0;
+  for(let y=step/2;y<chh;y+=step)for(let x=step/2;x<cw;x+=step){if(md[(Math.floor(y)*cw+Math.floor(x))*4+3]>140){pts.push({x,y});sx+=x;sy+=y}}
+  const cx=sx/pts.length, cy=sy/pts.length;
+  return {sprite:cv,cw,chh,cx,cy,mask:md,pts:pts.map(p=>({lx:p.x-cx,ly:p.y-cy})),r:step*.62};
+}
+function makeBody(o){
+  const b=Object.assign({x:0,y:0,a:0,vx:0,vy:0,w:0,density:.9,active:false,spawnAt:0,wasUnder:[]},o);
+  b.m=b.pts.length; b.I=b.pts.reduce((s,p)=>s+p.lx*p.lx+p.ly*p.ly,0)+1;
+  b.rad=Math.max(...b.pts.map(p=>Math.hypot(p.lx,p.ly)))+b.r;
+  b.wp=b.pts.map(()=>({x:0,y:0,rx:0,ry:0}));
+  return b;
+}
+function domBody(el){
+  const w=el.offsetWidth,h=el.offsetHeight, step=Math.min(w,h)/3, pts=[];
+  for(let y=step/2;y<h;y+=step)for(let x=step/2;x<w;x+=step)pts.push({lx:x-w/2,ly:y-h/2});
+  return makeBody({el,w,h,pts,r:step*.6,density:+el.dataset.density,kind:'dom'});
+}
+function spawn(){
+  bodies=[]; const size=Math.round(Math.min(W<600?W*.27:W*.19,H*.3,300));
+  const spec=[['4',.3,.8,-.25],['0',.52,1.35,.05],['4',.74,.86,.12]];
+  spec.forEach(([ch,fx_,dens,ang],i)=>{
+    const gl=makeGlyph(ch,size);
+    const b=makeBody(Object.assign(gl,{kind:'digit',density:dens}));
+    b.x=W*fx_; b.y=-size*.7; b.a=ang; b.vy=200; b.spawnAt=time+(reduce?0:.35+i*.35); bodies.push(b);
+  });
+  document.querySelectorAll('.float').forEach((el,i)=>{
+    const b=domBody(el); b.x=W*(+el.dataset.x); b.y=-120; b.vy=150; b.a=rnd(-.2,.2);
+    b.spawnAt=time+(reduce?0:1.4+i*.3); bodies.push(b); el.style.transform='translate(-999px,-999px)';
+  });
+  for(const c of cols){c.h=0;c.v=0}
+}
+
+/* ---------- physics ---------- */
+function impulse(b,jx,jy,rx,ry){b.vx+=jx/b.m;b.vy+=jy/b.m;b.w+=(rx*jy-ry*jx)/b.I}
+function updateWorld(b){
+  const c=Math.cos(b.a),s=Math.sin(b.a);
+  for(let i=0;i<b.pts.length;i++){const p=b.pts[i],q=b.wp[i];q.rx=c*p.lx-s*p.ly;q.ry=s*p.lx+c*p.ly;q.x=b.x+q.rx;q.y=b.y+q.ry}
+}
+function contactStatic(b,q,nx,ny,e,mu){
+  const vpx=b.vx-b.w*q.ry, vpy=b.vy+b.w*q.rx, vn=vpx*nx+vpy*ny;
+  if(vn>=0)return;
+  const rn=q.rx*ny-q.ry*nx, j=-(1+e)*vn/(1/b.m+rn*rn/b.I);
+  impulse(b,j*nx,j*ny,q.rx,q.ry);
+  const tx=-ny,ty=nx, vpx2=b.vx-b.w*q.ry, vpy2=b.vy+b.w*q.rx, vt=vpx2*tx+vpy2*ty, rt=q.rx*ty-q.ry*tx;
+  let jt=-vt/(1/b.m+rt*rt/b.I); jt=Math.max(-mu*j,Math.min(mu*j,jt));
+  impulse(b,jt*tx,jt*ty,q.rx,q.ry);
+}
+let splashCD=0;
+function stepPhysics(dt){
+  const gx=Math.sin(tilt)*G*gMult, gy=Math.cos(tilt)*G*gMult;
+  // water columns
+  const k=22, damp=1.4, c2=(560*560)/(DX*DX), slope=-Math.tan(tilt);
+  for(let i=0;i<cols.length;i++){
+    const l=cols[i-1]||cols[i], r=cols[i+1]||cols[i], col=cols[i];
+    const target=slope*(i*DX-W/2);
+    col.v+=(c2*(l.h+r.h-2*col.h)*.5 - k*(col.h-target) - damp*col.v)*dt;
+  }
+  for(const col of cols){col.v=Math.max(-900,Math.min(900,col.v));col.h+=col.v*dt}
+  // bodies
+  for(const b of bodies){
+    if(!b.active)continue;
+    updateWorld(b);
+    let fxs=gx*b.m, fys=gy*b.m, tq=0;
+    for(let i=0;i<b.wp.length;i++){
+      const q=b.wp[i], sY=waterY(q.x), under=q.y>sY;
+      const vpx=b.vx-b.w*q.ry, vpy=b.vy+b.w*q.rx;
+      let px=0,py=0;
+      if(under){
+        py-=gy/b.density; px-=gx/b.density;
+        const depth=Math.min(1,(q.y-sY)/30);
+        const ci=Math.max(0,Math.min(cols.length-1,Math.round(q.x/DX)));
+        px-=3.2*vpx; py-=3.2*(vpy-cols[ci].v*(1-depth)*.8);
+        if(q.y-sY<40){cols[ci].v+=(vpy-cols[ci].v)*1.6*dt*(1-depth)}
+      } else {px-=.05*vpx;py-=.05*vpy}
+      if(under!==b.wasUnder[i] && b.wasUnder[i]!==undefined){
+        const ci=Math.max(0,Math.min(cols.length-1,Math.round(q.x/DX)));
+        const sp=Math.max(-500,Math.min(500,vpy*.22));
+        cols[ci].v+=sp; if(cols[ci-1])cols[ci-1].v+=sp*.6; if(cols[ci+1])cols[ci+1].v+=sp*.6;
+        if(Math.abs(vpy)>260){const n=Math.min(6,Math.abs(vpy)/160|0);
+          for(let d=0;d<n;d++)drops.push({x:q.x+rnd(-8,8),y:sY-2,vx:vpx*.3+rnd(-160,160),vy:-Math.abs(vpy)*rnd(.25,.55),life:1.4});
+          if(splashCD<=0){playSplash(Math.min(1,Math.abs(vpy)/1400));splashCD=.12}}
+      }
+      b.wasUnder[i]=under;
+      fxs+=px; fys+=py; tq+=q.rx*py-q.ry*px;
+    }
+    if(b.kind==='dom'&&!(grab&&grab.b===b))tq-=Math.sin(b.a)*b.I*40+b.w*b.I*4;
+    if(grab&&grab.b===b){
+      const c=Math.cos(b.a),s=Math.sin(b.a), rx=c*grab.lx-s*grab.ly, ry=s*grab.lx+c*grab.ly;
+      const vpx=b.vx-b.w*ry, vpy=b.vy+b.w*rx;
+      const kx=(pointer.x-(b.x+rx))*420-vpx*34, ky=(pointer.y-(b.y+ry))*420-vpy*34;
+      fxs+=kx*b.m; fys+=ky*b.m - gy*b.m*.0; tq+=(rx*ky-ry*kx)*b.m*.25; b.w*=.985;
+    }
+    b.vx+=fxs/b.m*dt; b.vy+=fys/b.m*dt; b.w+=tq/b.I*dt;
+    const under=b.wasUnder.filter(Boolean).length/b.pts.length; b.w*=1-under*2.2*dt;
+    const sp=Math.hypot(b.vx,b.vy); if(sp>4200){b.vx*=4200/sp;b.vy*=4200/sp} b.w=Math.max(-25,Math.min(25,b.w));
+    b.x+=b.vx*dt; b.y+=b.vy*dt; b.a+=b.w*dt;
+  }
+  // body vs body
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    const A=bodies[i],B=bodies[j]; if(!A.active||!B.active)continue;
+    if(Math.hypot(A.x-B.x,A.y-B.y)>A.rad+B.rad)continue;
+    updateWorld(A); updateWorld(B); const R=A.r+B.r; let cx=0,cy=0,cn=0;
+    for(const p of A.wp)for(const q of B.wp){
+      const dx=q.x-p.x, dy=q.y-p.y, d2=dx*dx+dy*dy; if(d2>=R*R||d2<1e-6)continue;
+      const d=Math.sqrt(d2), nx=dx/d, ny=dy/d;
+      const va=[A.vx-A.w*p.ry, A.vy+A.w*p.rx], vb=[B.vx-B.w*q.ry, B.vy+B.w*q.rx];
+      const vr=(vb[0]-va[0])*nx+(vb[1]-va[1])*ny;
+      cx+=nx*(R-d); cy+=ny*(R-d); cn++;
+      if(vr>=0)continue;
+      const ra=p.rx*ny-p.ry*nx, rb=q.rx*ny-q.ry*nx;
+      const jn=-(1.15)*vr/(1/A.m+1/B.m+ra*ra/A.I+rb*rb/B.I)*.35;
+      impulse(A,-jn*nx,-jn*ny,p.rx,p.ry); impulse(B,jn*nx,jn*ny,q.rx,q.ry);
+    }
+    if(cn){const tot=A.m+B.m, f=.5/Math.sqrt(cn); A.x-=cx*f*B.m/tot; A.y-=cy*f*B.m/tot; B.x+=cx*f*A.m/tot; B.y+=cy*f*A.m/tot}
+  }
+  // bounds
+  for(const b of bodies){
+    if(!b.active)continue; updateWorld(b);
+    let pf=0,pl=0,pr=0,pt=0;
+    for(const q of b.wp){
+      if(q.y+b.r>floorY){pf=Math.max(pf,q.y+b.r-floorY);contactStatic(b,q,0,-1,.25,.6)}
+      if(q.x-b.r<0){pl=Math.max(pl,b.r-q.x);contactStatic(b,q,1,0,.35,.3)}
+      if(q.x+b.r>W){pr=Math.max(pr,q.x+b.r-W);contactStatic(b,q,-1,0,.35,.3)}
+      if(q.y-b.r<-H*.6){pt=Math.max(pt,-H*.6-(q.y-b.r));contactStatic(b,q,0,1,.3,.3)}
+    }
+    b.y-=pf*.8; b.x+=pl*.8-pr*.8; b.y+=pt*.8;
+  }
+}
+
+/* ---------- interaction ---------- */
+function hitDigit(x,y){
+  for(let i=bodies.length-1;i>=0;i--){const b=bodies[i]; if(!b.active||b.kind!=='digit')continue;
+    const dx=x-b.x, dy=y-b.y, c=Math.cos(-b.a), s=Math.sin(-b.a), lx=c*dx-s*dy, ly=s*dx+c*dy;
+    const sx=Math.floor(lx+b.cx), sy=Math.floor(ly+b.cy);
+    if(sx<0||sy<0||sx>=b.cw||sy>=b.chh)continue;
+    if(b.mask[(sy*b.cw+sx)*4+3]>60)return {b,lx,ly};}
+  return null;
+}
+function startGrab(h,e){grab=h; pointer.down=true; try{e.target.setPointerCapture(e.pointerId)}catch(_){} ensureAudio()}
+function setPointer(e){const nx=e.clientX,ny=e.clientY,now=performance.now(),dt=Math.max(8,now-pointer.t)/1000;
+  pointer.vx=(nx-pointer.x)/dt; pointer.vy=(ny-pointer.y)/dt; pointer.x=nx; pointer.y=ny; pointer.t=now}
+back.addEventListener('pointerdown',e=>{setPointer(e);const h=hitDigit(e.clientX,e.clientY); if(h){startGrab(h,e);back.style.cursor='grabbing'}});
+addEventListener('pointermove',e=>{
+  if(pointer.t===0){pointer.x=e.clientX;pointer.y=e.clientY}
+  setPointer(e);
+  if(tiltOn)tiltTarget=((e.clientX/W)-.5)*.32;
+  if(!grab&&e.target===back)back.style.cursor=hitDigit(e.clientX,e.clientY)?'grab':'default';
+  const sY=waterY(pointer.x);
+  if(!grab&&pointer.y>sY-6&&pointer.y<sY+60){const ci=Math.round(pointer.x/DX);
+    for(let d=-3;d<=3;d++){const c=cols[ci+d];if(c)c.v+=pointer.vy*.012*(1-Math.abs(d)/4)}}
+  if(!grab&&pointer.y>sY+10&&Math.hypot(pointer.vx,pointer.vy)>900&&Math.random()<.3)
+    bubbles.push({x:pointer.x,y:pointer.y,r:rnd(2,5),vy:-rnd(40,90),ph:rnd(0,7)});
+});
+addEventListener('pointerup',()=>{
+  grab=null;pointer.down=false;back.style.cursor='default'});
+document.querySelectorAll('.float').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.detail!==0)e.preventDefault()});
+  el.addEventListener('dragstart',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{e.preventDefault();setPointer(e);
+    const b=bodies.find(b=>b.el===el); if(!b||!b.active)return;
+    const dx=e.clientX-b.x, dy=e.clientY-b.y, c=Math.cos(-b.a), s=Math.sin(-b.a);
+    startGrab({b,lx:c*dx-s*dy,ly:s*dx+c*dy,dom:true,moved:false,sx:e.clientX,sy:e.clientY},e)});
+  el.addEventListener('pointermove',()=>{if(grab&&grab.dom&&Math.hypot(pointer.x-grab.sx,pointer.y-grab.sy)>6)grab.moved=true});
+});
+
+/* window shake → slosh */
+let lastSX=screenX,lastSY=screenY;
+function slosh(dx,dy){
+  dx=Math.max(-80,Math.min(80,dx)); dy=Math.max(-80,Math.min(80,dy));
+  for(let i=0;i<cols.length;i++){cols[i].v+=dx*26*((i*DX)/W-.5)*2+dy*rnd(-4,4)}
+  for(const b of bodies)if(b.active){b.vx-=dx*9;b.vy-=dy*9;b.w+=rnd(-.4,.4)*Math.abs(dx)/20}
+  for(const f of fish){f.vx+=rnd(-1,1)*Math.abs(dx)*6;f.vy+=rnd(-1,1)*Math.abs(dy+dx)*3}
+  if(Math.abs(dx)+Math.abs(dy)>25&&splashCD<=0){playSplash(.5);splashCD=.2}
+}
+let shakeT=0;
+function sendWave(){for(let i=0;i<12;i++)if(cols[i])cols[i].v-=520*(1-i/12);playSplash(.7)}
+function toss(){const ds=bodies.filter(b=>b.kind==='digit'&&b.active);const b=ds[Math.random()*ds.length|0];if(!b)return;
+  b.vy=-rnd(1500,2100);b.vx=rnd(-500,500);b.w=rnd(-7,7)}
+
+/* ---------- audio ---------- */
+let actx=null,master=null,amb=null,noiseBuf=null;
+function ensureAudio(){
+  if(actx)return; try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(_){return}
+  master=actx.createGain(); master.gain.value=soundOn?.8:0; master.connect(actx.destination);
+  noiseBuf=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate); const d=noiseBuf.getChannelData(0); let last=0;
+  for(let i=0;i<d.length;i++){const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=last*3.5}
+  const src=actx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=420;
+  amb=actx.createGain(); amb.gain.value=.35; src.connect(lp).connect(amb).connect(master); src.start();
+}
+function playSplash(v){
+  if(!actx||!soundOn)return; const t=actx.currentTime;
+  const s=actx.createBufferSource(); s.buffer=noiseBuf; const bp=actx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.setValueAtTime(rnd(900,1600),t); bp.frequency.exponentialRampToValueAtTime(300,t+.4); bp.Q.value=.8;
+  const g=actx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1.6*v,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.5);
+  s.connect(bp).connect(g).connect(master); s.start(t,rnd(0,1.4)); s.stop(t+.55);
+}
+function setSound(on){
+  soundOn=on; ensureAudio(); if(actx){actx.resume&&actx.resume(); master.gain.setTargetAtTime(on?.8:0,actx.currentTime,.1)}
+  $('#mute').setAttribute('aria-pressed',on); $('#mute span').textContent=on?'Mute the water':'Unmute the water';
+}
+
+/* ---------- controls ---------- */
+$('#mute').addEventListener('click',()=>setSound(!soundOn));
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;
+  if(e.key==='ArrowLeft')slosh(-30,0); if(e.key==='ArrowRight')slosh(30,0); if(e.key===' '&&e.target===document.body){e.preventDefault();toss()}});
+
+/* ---------- drawing ---------- */
+function surfacePath(c){c.beginPath();c.moveTo(-2,waterY(0));for(let x=0;x<=W+DX;x+=DX)c.lineTo(x,waterY(x))}
+function drawPlant(c,p){
+  const top=Math.max(waterY(p.x)+16, floorY-(floorY-surfBase())*p.hf), len=floorY-top; if(len<20)return;
+  const segs=8; let x=p.x,y=floorY+4; const pts=[[x,y]];
+  for(let i=1;i<=segs;i++){const t=i/segs; x=p.x+Math.sin(time*1.1+p.ph+t*2.2)*14*t+Math.sin(tilt)*60*t+current*t*30; y=floorY+4-len*t; pts.push([x,y])}
+  c.strokeStyle=p.col; c.lineCap='round';
+  if(p.kind==='ribbon'){for(let i=1;i<pts.length;i++){c.lineWidth=p.w*(1-i/pts.length*.7);c.beginPath();c.moveTo(...pts[i-1]);c.lineTo(...pts[i]);c.stroke()}}
+  else{c.lineWidth=1.6;c.beginPath();c.moveTo(...pts[0]);for(const q of pts)c.lineTo(...q);c.stroke();c.fillStyle=p.col;
+    for(let i=1;i<pts.length;i++){const [qx,qy]=pts[i];for(const s of[-1,1]){c.beginPath();c.ellipse(qx+s*6,qy+2,6,2.4,s*.5,0,7);c.fill()}}}
+}
+function drawFish(c,f){
+  const dir=f.vx>=0?1:-1, s=f.s, flap=Math.sin(time*10+f.ph)*.35;
+  c.save(); c.translate(f.x,f.y); c.scale(dir,1); c.rotate(Math.max(-.5,Math.min(.5,f.vy/(Math.abs(f.vx)+60)))*dir);
+  c.fillStyle=f.c; c.beginPath(); c.moveTo(-s*.8,0); c.lineTo(-s*1.6,-s*.6+flap*s*.5); c.lineTo(-s*1.6,s*.6+flap*s*.5); c.fill();
+  const g=c.createLinearGradient(0,-s*.6,0,s*.6); g.addColorStop(0,'#fff'); g.addColorStop(.35,f.c); g.addColorStop(1,hexA('#000000',.4));
+  c.fillStyle=g; c.beginPath(); c.ellipse(0,0,s,s*.55,0,0,7); c.fill();
+  if(f.striped){c.fillStyle='rgba(20,20,30,.75)';for(const sx of[-.4,.15])c.fillRect(sx*s,-s*.55,s*.18,s*1.1)}
+  c.fillStyle='#fff';c.beginPath();c.arc(s*.55,-s*.12,s*.14,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(s*.58,-s*.12,s*.07,0,7);c.fill();
+  c.restore();
+}
+function drawCrab(c){
+  const s=Math.max(16,Math.min(W,H)*.032), x=crab.x, y=floorY-s*.55;
+  c.save(); c.translate(x,y); c.strokeStyle=THEME.crab; c.lineWidth=2.2; c.lineCap='round';
+  for(const side of[-1,1])for(let i=0;i<3;i++){const ph=Math.sin(crab.leg+i*2)*.25*(crab.speed?1:0);
+    c.beginPath();c.moveTo(side*s*.5,s*.1+i*3);c.lineTo(side*s*(1.05+i*.15),-s*.1+i*4+ph*s);c.lineTo(side*s*(1.3+i*.15),s*.6+i*2);c.stroke()}
+  for(const side of[-1,1]){c.beginPath();c.moveTo(side*s*.6,-s*.1);c.lineTo(side*s*.9,-s*.7);c.stroke();
+    c.fillStyle=THEME.crab;c.beginPath();c.ellipse(side*s*.95,-s*.85,s*.28,s*.2,side*.6,0,7);c.fill()}
+  const g=c.createRadialGradient(-s*.2,-s*.3,2,0,0,s); g.addColorStop(0,'#ffa66b'); g.addColorStop(1,THEME.crab);
+  c.fillStyle=g; c.beginPath(); c.ellipse(0,0,s*.75,s*.5,0,Math.PI,0); c.quadraticCurveTo(0,s*.4,-s*.75,0); c.fill();
+  c.strokeStyle=THEME.crab;c.lineWidth=1.5;for(const side of[-1,1]){c.beginPath();c.moveTo(side*s*.2,-s*.4);c.lineTo(side*s*.25,-s*.7);c.stroke();
+    c.fillStyle='#111';c.beginPath();c.arc(side*s*.25,-s*.72,2.2,0,7);c.fill()}
+  c.restore();
+}
+let current=0;
+function draw(){
+  const sb=surfBase();
+  bx.clearRect(0,0,W,H);
+  // water body
+  surfacePath(bx); bx.lineTo(W+DX,H); bx.lineTo(-2,H); bx.closePath();
+  const g=bx.createLinearGradient(0,sb-40,0,H); g.addColorStop(0,hexA(THEME.waterTop,.55)); g.addColorStop(.55,hexA(THEME.waterDeep,.92)); g.addColorStop(1,hexA(THEME.waterDeep,1));
+  bx.fillStyle=g; bx.fill();
+  // rocks, plants, sand
+  for(const r of rocks){const rg=bx.createRadialGradient(r.x-r.w*.2,floorY-r.h*.7,3,r.x,floorY,r.w);
+    rg.addColorStop(0,`rgba(110,130,125,${r.c+.4})`);rg.addColorStop(1,'rgba(10,25,25,.95)');bx.fillStyle=rg;bx.beginPath();bx.ellipse(r.x,floorY+4,r.w*.5,r.h,0,Math.PI,0);bx.fill()}
+  for(const p of plants)drawPlant(bx,p);
+  bx.drawImage(sandCanvas,0,floorY-8,W,H-floorY+14);
+  drawCrab(bx);
+  for(const f of fish)drawFish(bx,f);
+  // digits
+  for(const b of bodies){if(!b.active||b.kind!=='digit')continue;
+    bx.save();bx.translate(b.x,b.y);bx.rotate(b.a);
+    bx.shadowColor='rgba(0,0,0,.35)';bx.shadowBlur=18;bx.shadowOffsetY=8;
+    bx.drawImage(b.sprite,-b.cx,-b.cy,b.cw,b.chh);bx.restore()}
+  // DOM bodies
+  for(const b of bodies){if(b.kind!=='dom')continue;
+    b.el.style.transform=b.active?`translate(${b.x-b.w/2}px,${b.y-b.h/2}px) rotate(${b.a}rad)`:'translate(-999px,-999px)'}
+  // front overlay
+  fx.clearRect(0,0,W,H);
+  fx.save(); surfacePath(fx); fx.lineTo(W+DX,H); fx.lineTo(-2,H); fx.closePath(); fx.clip();
+  fx.fillStyle=hexA(THEME.waterTop,.17); fx.fillRect(0,0,W,H);
+  fx.globalCompositeOperation='lighter';
+  for(let i=0;i<6;i++){const x=((i*W/5+time*18*(i%2?1:-1))%(W+200))-100, w=60+i*25;
+    const lg=fx.createLinearGradient(0,sb,0,floorY); lg.addColorStop(0,'rgba(180,255,240,.10)'); lg.addColorStop(1,'rgba(180,255,240,0)');
+    fx.fillStyle=lg; fx.beginPath(); fx.moveTo(x,sb-20); fx.lineTo(x+w,sb-20); fx.lineTo(x+w*.4+120,floorY); fx.lineTo(x-80,floorY); fx.fill()}
+  fx.strokeStyle='rgba(200,255,245,.09)'; fx.lineWidth=1.4;
+  for(let i=0;i<26;i++){const y0=floorY-6+(i%4)*7, x0=(i*W/26+Math.sin(time*.7+i)*30); fx.beginPath();
+    for(let k=0;k<5;k++){const x=x0+k*12, y=y0+Math.sin(time*2+i+k)*3; k?fx.lineTo(x,y):fx.moveTo(x,y)} fx.stroke()}
+  const ug=fx.createLinearGradient(0,sb-30,0,sb+40); ug.addColorStop(0,'rgba(200,255,245,.0)'); ug.addColorStop(.45,'rgba(200,255,245,.16)'); ug.addColorStop(1,'rgba(200,255,245,0)');
+  fx.fillStyle=ug; fx.fillRect(0,sb-60,W,120);
+  fx.restore();
+  // surface line
+  surfacePath(fx); fx.strokeStyle=hexA(THEME.waterLine,.18); fx.lineWidth=7; fx.stroke();
+  fx.strokeStyle=hexA(THEME.waterLine,.85); fx.lineWidth=1.4; fx.stroke();
+  // bubbles & drops
+  for(const p of bubbles){fx.strokeStyle='rgba(220,255,250,.55)';fx.lineWidth=1;fx.beginPath();fx.arc(p.x,p.y,p.r,0,7);fx.stroke();
+    fx.fillStyle='rgba(255,255,255,.6)';fx.beginPath();fx.arc(p.x-p.r*.35,p.y-p.r*.35,p.r*.25,0,7);fx.fill()}
+  for(const d of drops){fx.fillStyle=`rgba(200,250,245,${Math.min(.8,d.life)})`;fx.beginPath();fx.arc(d.x,d.y,2.2,0,7);fx.fill()}
+}
+
+/* ---------- critters & particles ---------- */
+function updateLife(dt){
+  current*=Math.exp(-dt*1.5);
+  const sb=surfBase();
+  for(const f of fish){
+    if(!f.ty||Math.hypot(f.tx-f.x,f.ty-f.y)<30||Math.random()<.003){f.tx=rnd(20,W-20);f.ty=rnd(Math.max(sb+30,sb+f.s*2),floorY-25)}
+    let ax=(f.tx-f.x)*.6, ay=(f.ty-f.y)*.6;
+    const dp=Math.hypot(pointer.x-f.x,pointer.y-f.y); if(dp<130){ax+=(f.x-pointer.x)/dp*900;ay+=(f.y-pointer.y)/dp*900}
+    for(const b of bodies){if(!b.active)continue;const d=Math.hypot(b.x-f.x,b.y-f.y);if(d<b.rad+30){ax+=(f.x-b.x)/d*700;ay+=(f.y-b.y)/d*700}}
+    f.vx+=ax*dt; f.vy+=ay*dt; const sp=Math.hypot(f.vx,f.vy), mx=f.s*9+60; if(sp>mx){f.vx*=mx/sp;f.vy*=mx/sp}
+    f.vx*=1-dt*.6; f.vy*=1-dt*1.2; f.x+=f.vx*dt; f.y+=f.vy*dt;
+    const sY=waterY(f.x); if(f.y<sY+f.s){f.y=sY+f.s;f.vy=Math.abs(f.vy)} if(f.y>floorY-f.s)f.y=floorY-f.s;
+    f.x=Math.max(5,Math.min(W-5,f.x));
+  }
+  crab.pause-=dt; if(crab.pause<0){crab.speed=crab.speed?0:rnd(30,70);crab.dir=Math.random()<.5?-1:1;crab.pause=crab.speed?rnd(1.5,4):rnd(1,3)}
+  for(const b of bodies)if(b.active&&Math.abs(b.x-crab.x)<b.rad*.6&&b.y>floorY-b.rad*1.3){crab.speed=110;crab.dir=b.x>crab.x?-1:1;crab.pause=1}
+  crab.x+=crab.speed*crab.dir*dt; crab.leg+=crab.speed*dt*.2;
+  if(crab.x<30){crab.x=30;crab.dir=1} if(crab.x>W-30){crab.x=W-30;crab.dir=-1}
+  if(Math.random()<(bubbleOn?.9:.06)){const src=bubbleOn?rnd(0,W):(plants[Math.random()*plants.length|0]||{x:W/2}).x;
+    bubbles.push({x:src,y:floorY-4,r:rnd(1.5,bubbleOn?7:4),vy:-rnd(40,110),ph:rnd(0,7)})}
+  for(const p of bubbles){p.vy-=60*dt;p.y+=p.vy*dt*.6;p.x+=Math.sin(time*3+p.ph)*.4+current*.5}
+  bubbles=bubbles.filter(p=>{if(p.y<waterY(p.x)+p.r){const ci=Math.round(p.x/DX);if(cols[ci])cols[ci].v+=p.r*4;return false}return true}).slice(-260);
+  for(const d of drops){d.vy+=G*gMult*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt;
+    if(d.vy>0&&d.y>waterY(d.x)){const ci=Math.round(d.x/DX);if(cols[ci])cols[ci].v+=40;d.life=0}}
+  drops=drops.filter(d=>d.life>0).slice(-300);
+}
+
+/* ---------- loop ---------- */
+let last=performance.now(), acc=0;
+function frame(now){
+  let dt=Math.min(.05,(now-last)/1000); last=now; time+=dt; splashCD-=dt;
+  // real window movement
+  const dxw=screenX-lastSX, dyw=screenY-lastSY; lastSX=screenX; lastSY=screenY;
+  if((dxw||dyw)&&Math.abs(dxw)<300&&Math.abs(dyw)<300){slosh(dxw,dyw);current+=dxw*.02}
+  if(shakeT>0){shakeT-=dt;const k=Math.max(0,shakeT/.9),sx=Math.sin(time*42)*22*k;stage.style.transform=`translate(${sx}px,${Math.cos(time*31)*5*k}px)`;slosh(Math.sin(time*42)*14*k,Math.cos(time*31)*4*k);current+=sx*.01;if(shakeT<=0)stage.style.transform=''}
+  tilt+=(tiltTarget-tilt)*Math.min(1,dt*4);
+  for(const b of bodies)if(!b.active&&time>=b.spawnAt)b.active=true;
+  acc+=dt; const h=1/240; let n=0; while(acc>=h&&n<14){stepPhysics(h);acc-=h;n++} if(n>=14)acc=0;
+  updateLife(dt); draw(); requestAnimationFrame(frame);
+}
+/* phones: tilt the phone to tilt the water, shake it to slosh */
+const scrAng=()=>((screen.orientation&&screen.orientation.angle)!=null?screen.orientation.angle:(window.orientation||0));
+let gyroTilt=null, gravSign=0, gAvgY=0, low={x:0,y:0,z:0}, motionCD=0, sensorSeen=false;
+function onOrient(e){if(e.gamma==null)return; sensorSeen=true;
+  const ang=scrAng(); let v=e.gamma; if(ang===90)v=e.beta; else if(ang===-90||ang===270)v=-e.beta;
+  gyroTilt=(v||0)*Math.PI/180}
+function onMotion(e){
+  const g=e.accelerationIncludingGravity;
+  if(g&&g.x!=null){sensorSeen=true;
+    gAvgY=gAvgY*.97+g.y*.03; if(Math.abs(gAvgY)>3)gravSign=Math.sign(gAvgY);
+    const ax=g.x*(gravSign||1), ay=g.y*(gravSign||1);
+    if(Math.hypot(ax,ay)>3.5){let t=Math.atan2(-ax,ay)+scrAng()*Math.PI/180;
+      t=Math.atan2(Math.sin(t),Math.cos(t)); tiltTarget=Math.max(-.55,Math.min(.55,t))}
+    else if(gyroTilt!=null) tiltTarget=Math.max(-.55,Math.min(.55,gyroTilt));
+    low.x=low.x*.9+g.x*.1; low.y=low.y*.9+g.y*.1;
+  } else if(gyroTilt!=null) tiltTarget=Math.max(-.55,Math.min(.55,gyroTilt));
+  let lx,ly; const a=e.acceleration;
+  if(a&&a.x!=null){lx=a.x;ly=a.y}else if(g&&g.x!=null){lx=g.x-low.x;ly=g.y-low.y}else return;
+  const ang=scrAng(); if(ang===90){[lx,ly]=[-ly,lx]}else if(ang===-90||ang===270){[lx,ly]=[ly,-lx]}
+  if(Math.hypot(lx,ly)>3&&performance.now()>motionCD){slosh(lx*2.5,-ly*2.5*(gravSign||1));current+=lx*.1;motionCD=performance.now()+50}}
+addEventListener('deviceorientation',e=>{onOrient(e); if(!window.DeviceMotionEvent||!motionFired)tiltTarget=Math.max(-.55,Math.min(.55,gyroTilt||0))});
+let motionFired=false;
+addEventListener('devicemotion',e=>{motionFired=true;onMotion(e)});
+/* iPhone (and some browsers) only send motion after a tap grants permission */
+function askMotion(){
+  try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().catch(()=>{})}catch(_){}
+  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}
+}
+const ask=()=>{if(sensorSeen){removeEventListener('touchend',ask);removeEventListener('click',ask);return} askMotion()};
+addEventListener('touchend',ask);addEventListener('click',ask)
+let rT; addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{resize();spawn()},150)});
+const go=()=>{resize();spawn();requestAnimationFrame(t=>{last=t;frame(t)})};
+(document.fonts&&document.fonts.load?Promise.race([document.fonts.load('800 100px Inter'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(go,go);
+}
+</script>
+</body>
+</html>
